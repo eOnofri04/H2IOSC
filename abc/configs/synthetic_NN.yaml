@@ -1,0 +1,41 @@
+name: synthetic_NN
+status: ewc-r1 release
+model: NN
+solver: {executable: app/water_1D_NNo_noseed_incl.sim, timeout_s: 21600}
+templates: {setup: data/experimentalSetup/mattone.ini, model: data/modelConfiguration/water_1D_NN.ini}
+setup_overrides:
+  geometry: {height: 5.0, sponge_height: 0.05}
+  experiment: {temperature: 25, relative_humidity: 30}
+model_overrides:
+  discretisation: {dz: 0.05, dt: 0}
+observed: data/dataset/synthetic/NN_nominal_clean.csv
+parameters:
+  a: {prior: uniform, low: 0.0, high: 0.49}
+  b: {prior: uniform, low: 0.51, high: 1.0}
+  p: {prior: uniform, low: 0.102, high: 0.4}
+  klog: {prior: uniform, low: -6.0, high: 0.0}
+  c: {prior: loguniform, low: 0.001, high: 0.05}
+derived:
+  n0:
+    kind: ratio
+    of: [p, b]
+constraints:
+- {quantity: n0, low: 0.2, high: 0.4}
+variants:
+  nominal_clean: {observed: data/dataset/synthetic/NN_nominal_clean.csv}
+  nominal_noise01: {observed: data/dataset/synthetic/NN_nominal_noise01.csv}
+  nominal_noise05: {observed: data/dataset/synthetic/NN_nominal_noise05.csv}
+  extra_clean: {observed: data/dataset/synthetic/NN_extra_clean.csv}
+distance: {alignment: exact, divisor: n_compared}
+abc:
+  population_size: 1000
+  epsilon: {alpha: 0.5, initial: inf, weighted: true}
+  kernel_scaling: 1.0
+  minimum_epsilon: 3.0e-05
+  min_acceptance_rate: 0.005
+  max_nr_populations: 40
+  eps_stall_rel: 0.02
+  eps_stall_count: 2
+  seed: null
+sampler: {kind: deterministic, n_procs: 8}
+output_dir: runs_out/{name}_{variant}_s{seed}

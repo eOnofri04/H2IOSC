@@ -1,0 +1,11 @@
+# build products
+app/*.sim
+app/*.build.json
+bin/*.o
+iniparser/build/
+# local environment and outputs
+venv/
+runs_out/
+results/reproduced/
+__pycache__/
+.DS_Store
